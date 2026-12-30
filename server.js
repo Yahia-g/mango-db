@@ -1,13 +1,14 @@
+const fs = require("fs");
 const path = require("path");
-const express = require("express");
 const mongoose = require("mongoose");
-const courseRouter = require("./routes/courseRouter");
+const app = require("./app");
 
-const app = express();
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+// Locally the settings come from .env. In Docker and on Railway there is no
+// .env file, because the platform sets the environment variables itself.
+const envFile = path.join(__dirname, ".env");
+if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
 
-process.loadEnvFile();
+const PORT = process.env.PORT || 5000;
 const uri = process.env.MONGO_URI;
 
 const databaseConnect = async () => {
@@ -20,9 +21,6 @@ const databaseConnect = async () => {
 };
 databaseConnect();
 
-app.use("/courses", courseRouter);
-
-const PORT = 5000;
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`server running on port ${PORT}`);
 });
