@@ -1,9 +1,11 @@
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
 const courseRouter = require("./routes/courseRouter");
 
 const app = express();
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "public")));
 
 process.loadEnvFile();
 const uri = process.env.MONGO_URI;
